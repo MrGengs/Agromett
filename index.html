@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGROMETT - Weather Intelligence for Sustainable Agriculture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9f4',
+                            100: '#dcf2e3',
+                            500: '#2E8B57',
+                            600: '#1e6e46',
+                            700: '#155536',
+                        },
+                        secondary: '#3CB371',
+                        accent: '#FFD700',
+                        dark: '#1E3A2C',
+                        light: '#F8FCF9',
+                        earth: '#8B7355',
+                        sky: '#87CEEB'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif']
+                    },
+                    backgroundImage: {
+                        'gradient-agro': 'linear-gradient(135deg, #2E8B57 0%, #3CB371 50%, #87CEEB 100%)',
+                        'leaf-pattern': "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><path d=\"M50,10 C70,10 85,25 85,45 C85,65 70,80 50,80 C30,80 15,65 15,45 C15,25 30,10 50,10 Z\" fill=\"none\" stroke=\"%232E8B57\" stroke-width=\"0.5\" opacity=\"0.1\"/></svg>')",
+                        'farm-field': "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"20\" viewBox=\"0 0 100 20\"><path d=\"M0,10 Q25,5 50,10 T100,10 L100,20 L0,20 Z\" fill=\"%232E8B57\" opacity=\"0.1\"/></svg>')"
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FCF9;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slide-in-left {
+            transform: translateX(-50px);
+            opacity: 0;
+            transition: transform 0.8s, opacity 0.8s;
+        }
+        .slide-in-left.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .slide-in-right {
+            transform: translateX(50px);
+            opacity: 0;
+            transition: transform 0.8s, opacity 0.8s;
+        }
+        .slide-in-right.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .scale-in {
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.8s, opacity 0.8s;
+        }
+        .scale-in.visible {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #2E8B57 0%, #3CB371 50%, #87CEEB 100%);
+        }
+        .agro-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(46, 139, 87, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border: 1px solid rgba(46, 139, 87, 0.1);
+        }
+        .agro-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(46, 139, 87, 0.15);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #2E8B57;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 4px;
+            bottom: -10px;
+            left: 20%;
+            background: linear-gradient(to right, #2E8B57, #3CB371);
+            border-radius: 2px;
+        }
+        .leaf-decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            opacity: 0.05;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232E8B57"><path d="M17,8C8,10,5.9,16.17,3.82,21.34L5.71,22l1-2.34C8.42,19.43,10.58,16.62,17,16c-2,5-8.17,4.41-10,1.32C9.29,14.55,14.55,9.29,19.32,7C18.59,9.83,19,16,14,14Z"/></svg>');
+            background-repeat: no-repeat;
+            z-index: 0;
+        }
+        .tech-bg {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(46, 139, 87, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(60, 179, 113, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(135, 206, 235, 0.05) 0%, transparent 50%);
+        }
+        .hero-bg {
+            background: 
+                linear-gradient(135deg, rgba(46, 139, 87, 0.9) 0%, rgba(60, 179, 113, 0.8) 50%, rgba(135, 206, 235, 0.7) 100%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50,10 C70,10 85,25 85,45 C85,65 70,80 50,80 C30,80 15,65 15,45 C15,25 30,10 50,10 Z" fill="none" stroke="white" stroke-width="0.5" opacity="0.1"/></svg>');
+        }
+        .team-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(46, 139, 87, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border-top: 4px solid #2E8B57;
+        }
+        .team-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(46, 139, 87, 0.15);
+        }
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #2E8B57, #3CB371);
+            box-shadow: 0 5px 15px rgba(46, 139, 87, 0.3);
+        }
+        .instagram-btn {
+            background: linear-gradient(45deg, #405DE6, #5851DB, #833AB4, #C13584, #E1306C, #FD1D1D);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .instagram-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(225, 48, 108, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-light text-dark font-poppins tech-bg">
+    <!-- Header & Navigation -->
+    <header class="fixed w-full bg-white/90 backdrop-blur-sm shadow-md z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="images/logo.png" alt="AGROMETT Logo" class="h-12">
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="nav-link text-dark hover:text-primary-500 transition font-medium">Home</a>
+                <a href="#product" class="nav-link text-dark hover:text-primary-500 transition font-medium">Product</a>
+                <a href="#team" class="nav-link text-dark hover:text-primary-500 transition font-medium">Team</a>
+                <a href="#news" class="nav-link text-dark hover:text-primary-500 transition font-medium">News</a>
+                <a href="#contact" class="nav-link text-dark hover:text-primary-500 transition font-medium">Contact</a>
+                <a href="auth.html" class="bg-primary-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-primary-600 transition shadow-md hover:shadow-lg">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </a>
+            </div>
+            <div class="md:hidden flex items-center space-x-4">
+                <a href="auth.html" class="bg-primary-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-600 transition shadow-md text-sm">
+                    <i class="fas fa-sign-in-alt mr-1"></i>Login
+                </a>
+                <button id="menu-toggle" class="text-dark focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-sm py-4 px-6 shadow-lg">
+            <a href="#home" class="block py-2 text-dark hover:text-primary-500 transition font-medium">Home</a>
+            <a href="#product" class="block py-2 text-dark hover:text-primary-500 transition font-medium">Product</a>
+            <a href="#team" class="block py-2 text-dark hover:text-primary-500 transition font-medium">Team</a>
+            <a href="#news" class="block py-2 text-dark hover:text-primary-500 transition font-medium">News</a>
+            <a href="#contact" class="block py-2 text-dark hover:text-primary-500 transition font-medium">Contact</a>
+            <a href="auth.html" class="block mt-4 bg-primary-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-primary-600 transition shadow-md text-center">
+                <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-24 pb-20 hero-bg text-white relative overflow-hidden">
+        <div class="leaf-decoration top-10 left-10 animate-float"></div>
+        <div class="leaf-decoration top-20 right-20 animate-float" style="animation-delay: 1s;"></div>
+        <div class="leaf-decoration bottom-20 left-20 animate-float" style="animation-delay: 2s;"></div>
+        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center relative z-10">
+            <div class="md:w-1/2 mb-10 md:mb-0 fade-in">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight">Weather Intelligence for <span class="text-accent">Sustainable Agriculture</span></h1>
+                <p class="text-xl mb-8 opacity-90">AGROMETT is an automatic weather station that monitors temperature, rainfall, and wind. Its role helps climate observation, its function supports agriculture with accurate weather data, and it can overcome crop failure and drought problems due to weather changes.</p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#product" class="bg-accent text-dark font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-yellow-500 transition inline-block">Learn More</a>
+                    <a href="#contact" class="bg-white/20 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-white/30 backdrop-blur-sm transition inline-block">Get In Touch</a>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center scale-in">
+                <div class="relative">
+                    <img src="images/Foto Product.png" alt="AGROMETT Product" class="rounded-2xl shadow-2xl max-w-full h-auto border-4 border-white/20">
+                    <div class="absolute -bottom-6 -right-6 bg-white text-primary-500 py-2 px-4 rounded-lg shadow-lg">
+                        <p class="font-bold">Smart Weather Station</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Section -->
+    <section id="product" class="py-20 bg-white relative overflow-hidden">
+        <div class="leaf-decoration top-10 right-10"></div>
+        <div class="leaf-decoration bottom-10 left-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold mb-4 text-primary-500 section-title fade-in">Meet the Product</h2>
+            </div>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12 fade-in">Advanced technology for modern agriculture with innovative features that support productivity and sustainability</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-sun text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">Monitoring Macroclimate</h3>
+                    <p class="text-gray-600 text-center">Monitor macro weather conditions in real-time with accurate and reliable data for better agricultural planning.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-network-wired text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">Weather Station Network Management</h3>
+                    <p class="text-gray-600 text-center">Easily manage weather station networks through an integrated platform for broader monitoring coverage.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">AI Consultation</h3>
+                    <p class="text-gray-600 text-center">Get AI-based smart recommendations for agricultural decision-making based on weather data and historical analysis.</p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">Report & Analytics</h3>
+                    <p class="text-gray-600 text-center">Generate comprehensive weather reports and agricultural analysis with easy-to-understand data visualization.</p>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-circle text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">Account Management</h3>
+                    <p class="text-gray-600 text-center">Manage user accounts with the best security system and customizable access according to needs.</p>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="agro-card p-6 fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-center text-primary-500">Mobile Application</h3>
+                    <p class="text-gray-600 text-center">Access weather data and AI recommendations anytime through a responsive and user-friendly mobile application.</p>
+                </div>
+            </div>
+            
+            <!-- Product Images -->
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="scale-in">
+                    <div class="agro-card overflow-hidden">
+                        <img src="images/dashboard.png" alt="Dashboard" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
+                        <div class="p-4">
+                            <h4 class="font-bold text-primary-500">Dashboard Analytics</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="scale-in">
+                    <div class="agro-card overflow-hidden">
+                        <img src="images/Riwayat dan analisis.png" alt="History and Analysis" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
+                        <div class="p-4">
+                            <h4 class="font-bold text-primary-500">Historical Analysis</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="scale-in">
+                    <div class="agro-card overflow-hidden">
+                        <img src="images/AI Rekomendasi.png" alt="AI Recommendation" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-105">
+                        <div class="p-4">
+                            <h4 class="font-bold text-primary-500">AI Recommendations</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="py-20 bg-light relative overflow-hidden">
+        <div class="leaf-decoration top-10 left-10"></div>
+        <div class="leaf-decoration bottom-10 right-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold mb-4 text-primary-500 section-title fade-in">Meet Our Team</h2>
+            </div>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12 fade-in">A professional team with high dedication in bringing technology solutions for Indonesian agriculture</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- CEO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <div class="relative mb-4">
+                            <img src="images/Athala.png" alt="Athala Deandra Putra Mahade" class="w-32 h-32 rounded-full object-cover border-4 border-primary-500">
+                            <div class="absolute -bottom-2 -right-2 bg-primary-500 text-white rounded-full w-10 h-10 flex items-center justify-center">
+                                <i class="fas fa-crown text-accent"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-center">Athala Deandra Putra Mahade</h3>
+                        <p class="text-primary-500 font-semibold">Chief Executive Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Leading the company's strategic direction, making top-level decisions, representing the company to stakeholders</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/atha.deandra" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@atha.deandra</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CFO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <img src="images/Govind.png" alt="Desta Govinda Tama" class="w-32 h-32 rounded-full object-cover mb-4 border-4 border-primary-500">
+                        <h3 class="text-xl font-bold text-center">Desta Govinda Tama</h3>
+                        <p class="text-primary-500 font-semibold">Chief Financial Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Managing all financial affairs of a company, including budget planning, financial reporting, spending supervision and financial risk management.</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/desgovin" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@desgovin</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CMO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <img src="images/Nares.png" alt="Nareswari Ayuningtyas" class="w-32 h-32 rounded-full object-cover mb-4 border-4 border-primary-500">
+                        <h3 class="text-xl font-bold text-center">Nareswari Ayuningtyas</h3>
+                        <p class="text-primary-500 font-semibold">Chief Marketing Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Regulate market research, communication strategies, digital campaigns, and relationships with customers to increase sales and loyalty.</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/naireshaa" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@naireshaa</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CTO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <img src="images/Arsya.png" alt="Faiz Akbar Aryasatya" class="w-32 h-32 rounded-full object-cover mb-4 border-4 border-primary-500">
+                        <h3 class="text-xl font-bold text-center">Faiz Akbar Aryasatya</h3>
+                        <p class="text-primary-500 font-semibold">Chief Technology Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Set the directions and development of the company's technology. The CTO led the engineering team, ensuring that the system and infrastructure are running safely, efficiently and innovative.</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/fizhing29" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@fizhing29</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CPO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <img src="images/Beni.png" alt="Maynard Beni" class="w-32 h-32 rounded-full object-cover mb-4 border-4 border-primary-500">
+                        <h3 class="text-xl font-bold text-center">Maynard Beni</h3>
+                        <p class="text-primary-500 font-semibold">Chief Product Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Manage product development from idea to launch. CPO determines product, features, and user experience (user experience) strategies.</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/benistefano_" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@benistefano_</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- COO -->
+                <div class="team-card p-6 fade-in">
+                    <div class="flex flex-col items-center mb-4">
+                        <img src="images/Hasan.png" alt="Hassan Marsa Theoharjowinangun" class="w-32 h-32 rounded-full object-cover mb-4 border-4 border-primary-500">
+                        <h3 class="text-xl font-bold text-center">Hassan Marsa Theoharjowinangun</h3>
+                        <p class="text-primary-500 font-semibold">Chief Operating Officer</p>
+                        <p class="text-gray-600 text-sm mt-2 text-center">Responsible for the daily operations of the company to run efficiently according to the target and ensures that the CEO's strategy is carried out effectively in the field.</p>
+                        <div class="mt-3 flex space-x-3">
+                            <a href="https://instagram.com/hassanmarsa_" target="_blank" class="text-primary-500 hover:text-secondary transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <span class="text-xs bg-primary-50 text-primary-500 px-2 py-1 rounded">@hassanmarsa_</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partnership & SDGs Section -->
+    <section class="py-20 bg-white relative overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0 fade-in">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold mb-6 text-primary-500 section-title">Our Partnership</h2>
+                    </div>
+                    <div class="agro-card p-8">
+                        <div class="flex items-center justify-center mb-6">
+                            <img src="images/logoTOM.png" alt="TOM Partnership" class="h-20">
+                        </div>
+                        <p class="text-center text-gray-600">Working together with TOM to create better and sustainable agricultural solutions through technological innovation.</p>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2 md:pl-12 fade-in">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold mb-6 text-primary-500 section-title">Supporting SDGs</h2>
+                    </div>
+                    <p class="text-gray-600 mb-6">AGROMETT is committed to supporting the achievement of the United Nations Sustainable Development Goals (SDGs) through innovative agricultural technology.</p>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="agro-card p-4 text-center">
+                            <img src="images/sdgs 2.png" alt="SDG 2" class="h-20 mx-auto mb-2">
+                            <p class="font-semibold text-primary-500">Zero Hunger</p>
+                            <p class="text-xs text-gray-600 mt-1">Ending hunger by increasing agricultural productivity</p>
+                        </div>
+                        <div class="agro-card p-4 text-center">
+                            <img src="images/sdgs 9.png" alt="SDG 9" class="h-20 mx-auto mb-2">
+                            <p class="font-semibold text-primary-500">Industry & Innovation</p>
+                            <p class="text-xs text-gray-600 mt-1">Building infrastructure and promoting agricultural innovation</p>
+                        </div>
+                        <div class="agro-card p-4 text-center">
+                            <img src="images/sdgs 13 yg kepake.png" alt="SDG 13" class="h-20 mx-auto mb-2">
+                            <p class="font-semibold text-primary-500">Climate Action</p>
+                            <p class="text-xs text-gray-600 mt-1">Combating climate change through adaptive agriculture</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="py-20 bg-light relative overflow-hidden">
+        <div class="leaf-decoration top-10 right-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold mb-4 text-primary-500 section-title fade-in">Latest News</h2>
+            </div>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12 fade-in">Stay updated with the latest developments around AGROMETT and agricultural innovation</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- News 1 -->
+                <div class="agro-card overflow-hidden fade-in">
+                    <img src="images/Foto Product.png" alt="News 1" class="w-full h-48 object-cover transition-transform duration-500 hover:scale-105">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="bg-primary-50 text-primary-500 px-2 py-1 rounded mr-2">Product</span>
+                            <span>October 15, 2023</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">AGROMETT Launches Latest Product</h3>
+                        <p class="text-gray-600 mb-4">AGROMETT automatic weather station now comes with more advanced AI Consultation features for more accurate weather predictions.</p>
+                        <a href="#" class="text-primary-500 font-semibold hover:text-secondary transition flex items-center">
+                            Read More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- News 2 -->
+                <div class="agro-card overflow-hidden fade-in">
+                    <img src="images/Foto Bersama.png" alt="News 2" class="w-full h-48 object-cover transition-transform duration-500 hover:scale-105">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="bg-primary-50 text-primary-500 px-2 py-1 rounded mr-2">Partnership</span>
+                            <span>October 5, 2023</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Partnership with Local Farmers</h3>
+                        <p class="text-gray-600 mb-4">AGROMETT partners with local farmers to increase agricultural productivity through appropriate weather technology.</p>
+                        <a href="#" class="text-primary-500 font-semibold hover:text-secondary transition flex items-center">
+                            Read More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- News 3 -->
+                <div class="agro-card overflow-hidden fade-in">
+                    <img src="images/app1.png" alt="News 3" class="w-full h-48 object-cover transition-transform duration-500 hover:scale-105">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="bg-primary-50 text-primary-500 px-2 py-1 rounded mr-2">Technology</span>
+                            <span>September 25, 2023</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">AI Technology in Agriculture</h3>
+                        <p class="text-gray-600 mb-4">How AI helps farmers make decisions based on accurate weather data to improve crop yields.</p>
+                        <a href="#" class="text-primary-500 font-semibold hover:text-secondary transition flex items-center">
+                            Read More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white relative overflow-hidden">
+        <div class="leaf-decoration top-10 left-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold mb-4 text-primary-500 section-title fade-in">Get In Touch</h2>
+            </div>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12 fade-in">Contact us for more information about AGROMETT products and services</p>
+            
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 mb-10 md:mb-0 md:pr-8 slide-in-left">
+                    <form class="agro-card p-8">
+                        <div class="mb-4">
+                            <label for="name" class="block text-gray-700 mb-2 font-medium">Name</label>
+                            <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition">
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block text-gray-700 mb-2 font-medium">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition">
+                        </div>
+                        <div class="mb-4">
+                            <label for="message" class="block text-gray-700 mb-2 font-medium">Message</label>
+                            <textarea id="message" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-primary-600 transition shadow-lg hover:shadow-xl">Send Message</button>
+                    </form>
+                </div>
+                
+                <div class="md:w-1/2 md:pl-8 slide-in-right">
+                    <div class="agro-card p-8 h-full">
+                        <h3 class="text-xl font-bold mb-6 text-primary-500">Contact Information</h3>
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-3 text-gray-700">Social Media</h4>
+                            <div class="flex space-x-4 mb-3">
+                                <a href="https://instagram.com/agromett.id" target="_blank" class="instagram-btn w-12 h-12 rounded-full flex items-center justify-center">
+                                    <i class="fab fa-instagram text-lg"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center hover:bg-blue-600 transition">
+                                    <i class="fab fa-twitter text-lg"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-blue-700 text-white rounded-full flex items-center justify-center hover:bg-blue-800 transition">
+                                    <i class="fab fa-linkedin text-lg"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-blue-800 text-white rounded-full flex items-center justify-center hover:bg-blue-900 transition">
+                                    <i class="fab fa-facebook text-lg"></i>
+                                </a>
+                            </div>
+                            <p class="text-gray-600">Instagram: <a href="https://instagram.com/agromett.id" target="_blank" class="text-primary-500 hover:underline">@agromett.id</a></p>
+                        </div>
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-2 text-gray-700">Email</h4>
+                            <p class="text-gray-600">hello@agromett.id</p>
+                        </div>
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-2 text-gray-700">Address</h4>
+                            <p class="text-gray-600">Jl. Teknologi No. 123, Jakarta, Indonesia</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2 text-gray-700">Operating Hours</h4>
+                            <p class="text-gray-600">Monday - Friday: 09:00 - 17:00 WIB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12 relative overflow-hidden">
+        <div class="leaf-decoration top-10 left-10 opacity-10"></div>
+        <div class="leaf-decoration bottom-10 right-10 opacity-10"></div>
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center mb-4">
+                        <img src="images/AGROMETT.png" alt="AGROMETT Logo" class="h-10 mr-3">
+                        <span class="text-xl font-bold text-white">AGROMETT</span>
+                    </div>
+                    <p class="mb-4 text-gray-300">AGROMETT is an automatic weather station that monitors temperature, rainfall, and wind. Its role helps climate observation, its function supports agriculture with accurate weather data, and it can overcome crop failure and drought problems due to weather changes.</p>
+                    <div class="flex space-x-4">
+                        <a href="https://instagram.com/agromett.id" target="_blank" class="text-white hover:text-accent text-xl transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-accent text-xl transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-accent text-xl transition">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-accent text-xl transition">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-300 hover:text-accent transition">Home</a></li>
+                        <li><a href="#product" class="text-gray-300 hover:text-accent transition">Product</a></li>
+                        <li><a href="#team" class="text-gray-300 hover:text-accent transition">Team</a></li>
+                        <li><a href="#news" class="text-gray-300 hover:text-accent transition">News</a></li>
+                        <li><a href="#contact" class="text-gray-300 hover:text-accent transition">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Legal</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-300 hover:text-accent transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-accent transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-accent transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2023 AGROMETT. All rights reserved. | Weather Intelligence for Sustainable Agriculture</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agromett - Settings</title>
+    <link rel="icon" type="image/png" href="images/logo1x1.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .stats-header {
+            margin-bottom: 25px;
+        }
+        
+        .stats-header h3 {
+            font-size: 20px;
+            color: var(--dark);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stats-header h3 i {
+            color: var(--primary);
+        }
+        
+        .stats-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .stat-card-primary::before {
+            background: linear-gradient(135deg, #2196f3, #03a9f4);
+        }
+        
+        .stat-card-success::before {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+        }
+        
+        .stat-card-info::before {
+            background: linear-gradient(135deg, #00bcd4, #0097a7);
+        }
+        
+        .stat-card-warning::before {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+        }
+        
+        .stat-card-purple::before {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+        }
+        
+        .stat-card-danger::before {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+        
+        .stat-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .stat-card-primary .stat-card-icon {
+            background: linear-gradient(135deg, #2196f3, #03a9f4);
+        }
+        
+        .stat-card-success .stat-card-icon {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+        }
+        
+        .stat-card-info .stat-card-icon {
+            background: linear-gradient(135deg, #00bcd4, #0097a7);
+        }
+        
+        .stat-card-warning .stat-card-icon {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+        }
+        
+        .stat-card-purple .stat-card-icon {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+        }
+        
+        .stat-card-danger .stat-card-icon {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+        
+        .stat-card-content {
+            flex: 1;
+        }
+        
+        .stat-card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+        
+        .stat-card-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .stat-card-progress {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .stat-progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+        
+        .stat-card-primary .stat-progress-bar {
+            background: linear-gradient(135deg, #2196f3, #03a9f4);
+        }
+        
+        .stat-card-success .stat-progress-bar {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+        }
+        
+        .stat-card-info .stat-progress-bar {
+            background: linear-gradient(135deg, #00bcd4, #0097a7);
+        }
+        
+        .stat-card-warning .stat-progress-bar {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+        }
+        
+        .stat-card-purple .stat-progress-bar {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+        }
+        
+        .stat-card-danger .stat-progress-bar {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+        
+        .stat-card-subtext {
+            font-size: 11px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-card-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun-rain"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Agromett</h1>
+                    <span>Smart Farming Solution</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="sync-indicator" id="sync-indicator">
+                    <i class="fas fa-sync-alt" id="sync-btn"></i>
+                    <span class="sync-status" id="sync-status">Synchronized</span>
+                </div>
+                <div class="weather-station">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span>Main Station</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <!-- Account Section -->
+            <section id="account" class="section active">
+                <div class="section-header">
+                    <h2>My Account</h2>
+                    <p>Manage your account information</p>
+                </div>
+                
+                <div class="account-container">
+                    <div class="account-profile">
+                        <div class="profile-avatar" id="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="profile-name">Loading...</h3>
+                            <p id="profile-email">Loading...</p>
+                            <span class="profile-badge" id="profile-badge">
+                                <i class="fas fa-check-circle"></i>
+                                Verified
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="account-details">
+                        <div class="stats-header">
+                            <h3><i class="fas fa-chart-line"></i> Activity Statistics</h3>
+                            <p>Summary of your performance and activity</p>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card stat-card-primary">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-seedling"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-data-input">12</div>
+                                    <div class="stat-card-label">Land Records</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 60%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">Target: 20 records</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card stat-card-success">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-recommendations">8</div>
+                                    <div class="stat-card-label">Tips Applied</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 80%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">67% tips used</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card stat-card-info">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-map-marked-alt"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-land">3</div>
+                                    <div class="stat-card-label">Active Land</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 75%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">Total: 4 hectares</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card stat-card-warning">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-productivity">+28%</div>
+                                    <div class="stat-card-label">Productivity</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 28%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">Up from last month</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card stat-card-purple">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-microchip"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-devices">10</div>
+                                    <div class="stat-card-label">Active Devices</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 83%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">83% online</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card stat-card-danger">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-card-value" id="stat-harvest">12</div>
+                                    <div class="stat-card-label">This Month's Harvest</div>
+                                    <div class="stat-card-progress">
+                                        <div class="stat-progress-bar" style="width: 100%"></div>
+                                    </div>
+                                    <div class="stat-card-subtext">Target achieved!</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="account-actions">
+                        <button class="action-btn secondary" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <nav>
+            <a href="home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>Home</span>
+            </a>
+            <a href="inventori.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <span>Inventory</span>
+            </a>
+            <a href="prediksi.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <span>Prediksi</span>
+            </a>
+            <a href="device.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <span>Device</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Setting</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Configuration - Must be loaded first -->
+    <script src="config.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Account page specific scripts
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Load user data from Firestore (NOT localStorage)
+            try {
+                const { getCurrentUser, getUserFromFirestore } = await import('./firebase-auth.js');
+                const user = await getCurrentUser();
+                
+                if (user) {
+                    // Try to get user data from Firestore first
+                    let userData = null;
+                    try {
+                        userData = await getUserFromFirestore(user.uid);
+                    } catch (error) {
+                        console.log('User data not found in Firestore, using auth data');
+                    }
+                    
+                    // Update profile info from Firestore or Auth
+                    const displayName = userData?.displayName || user.displayName || 'User';
+                    const email = userData?.email || user.email || '-';
+                    const photoURL = userData?.photoURL || user.photoURL;
+                    
+                    document.getElementById('profile-name').textContent = displayName;
+                    document.getElementById('profile-email').textContent = email;
+                    
+                    // Update avatar if photo exists
+                    if (photoURL) {
+                        const avatar = document.getElementById('profile-avatar');
+                        avatar.innerHTML = `<img src="${photoURL}" alt="Profile">`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+            
+            // Logout button
+            const logoutBtn = document.getElementById('logout-btn');
+            logoutBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                
+                // Disable button to prevent multiple clicks
+                logoutBtn.disabled = true;
+                    logoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging out...';
+                
+                try {
+                    const { signOut } = await import('./firebase-auth.js');
+                    await signOut();
+                    
+                    // Clear any remaining data
+                    if (typeof Storage !== 'undefined') {
+                        try {
+                            localStorage.clear();
+                            sessionStorage.clear();
+                        } catch (e) {
+                            console.log('Error clearing storage:', e);
+                        }
+                    }
+                    
+                    // Redirect to auth page
+                    window.location.href = 'auth.html';
+                } catch (error) {
+                    console.error('Error during logout:', error);
+                    
+                    // Re-enable button on error
+                    logoutBtn.disabled = false;
+                    logoutBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+                    
+                    // Show error message
+                    alert('Failed to logout. Please try again.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

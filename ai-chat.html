@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Agromett - AI Assistant</title>
+    <link rel="icon" type="image/png" href="images/logo1x1.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="images/ai-toggle.png" alt="AI Assistant" class="ai-logo-img">
+                </div>
+                <div class="logo-text">
+                    <h1>AI Assistant</h1>
+                    <span>Smart Assistant for Farmers</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="home.html" class="back-btn" title="Back to Home">
+                    <i class="fas fa-home"></i>
+                </a>
+            </div>
+        </header>
+        
+        <main>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <img src="images/ai-toggle.png" alt="AI" class="ai-avatar-img">
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                Hello! I'm Agromett AI, a smart assistant to help you with farming and agriculture. I can help with:
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>Plant care tips</li>
+                                    <li>Water and irrigation management</li>
+                                    <li>Fertilization and plant nutrition</li>
+                                    <li>Pest and disease control</li>
+                                    <li>Optimal planting schedule</li>
+                                    <li>Weather condition analysis</li>
+                                </ul>
+                                How can I help you today?
+                            </div>
+                            <div class="message-time">Just now</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="quick-questions">
+                        <button class="quick-question-btn" data-question="How to care for strawberry plants?">
+                            <i class="fas fa-seedling"></i>
+                            Strawberry Care
+                        </button>
+                        <button class="quick-question-btn" data-question="What is the best time to water plants?">
+                            <i class="fas fa-tint"></i>
+                            Watering Time
+                        </button>
+                        <button class="quick-question-btn" data-question="What are the signs of plant nutrient deficiency?">
+                            <i class="fas fa-leaf"></i>
+                            Nutrient Deficiency Signs
+                        </button>
+                    </div>
+                    <div class="chat-input-wrapper">
+                        <textarea 
+                            id="chat-input" 
+                            class="chat-input" 
+                            placeholder="Ask something about farming..."
+                            rows="1"
+                        ></textarea>
+                        <button id="send-btn" class="send-btn" title="Send message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Configuration - Must be loaded first -->
+    <script src="config.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-auth.js"></script>
+    <script type="module" src="ai-chat.js"></script>
+</body>
+</html>
+

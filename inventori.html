@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agromett - Inventori</title>
+    <link rel="icon" type="image/png" href="images/logo1x1.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun-rain"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Agromett</h1>
+                    <span>Smart Farming Solution</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="sync-indicator" id="sync-indicator">
+                    <i class="fas fa-sync-alt" id="sync-btn"></i>
+                    <span class="sync-status" id="sync-status">Synchronized</span>
+                </div>
+                <div class="weather-station">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span>Main Station</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <!-- Sub Navigation for Input Data -->
+            <div class="sub-nav-tabs">
+                <button class="sub-nav-tab active" data-subtab="inventory">
+                    <i class="fas fa-boxes"></i>
+                    <span>Input Inventory</span>
+                </button>
+                <button class="sub-nav-tab" data-subtab="ai-rekomendasi">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Recommendations</span>
+                </button>
+            </div>
+            
+            <!-- Input Data Section -->
+            <section id="input-data-section" class="section active">
+                
+                <!-- Inventory Form -->
+                <div id="inventory-form" class="form-pane active">
+                    <div class="section-header">
+                        <h2>Plant Seed Inventory</h2>
+                        <p>Record the plant seeds you have and their quantity</p>
+                    </div>
+                    
+                    <div class="form-container">
+                        <form id="inventory-form-submit">
+                            <div class="form-group">
+                                <label for="seed-plant-type" class="form-label">
+                                    <i class="fas fa-seedling"></i>
+                                    Plant Seed Type
+                                </label>
+                                <input type="text" id="seed-plant-type" class="form-input" placeholder="Example: Strawberry, Rice, Tomato" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="seed-type" class="form-label">
+                                    <i class="fas fa-tag"></i>
+                                    Seed Type
+                                </label>
+                                <input type="text" id="seed-type" class="form-input" placeholder="Example: Strawberry Seed, Rice Seed, Tomato Seed" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="seed-quantity" class="form-label">
+                                    <i class="fas fa-hashtag"></i>
+                                    Seed Quantity
+                                </label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="seed-quantity" class="form-input" step="1" min="1" placeholder="0" required>
+                                    <span class="input-unit">seeds</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="growth-phase" class="form-label">
+                                    <i class="fas fa-seedling"></i>
+                                    Growth Phase
+                                </label>
+                                <select id="growth-phase" class="form-select" required>
+                                    <option value="" disabled selected hidden>Select Growth Phase</option>
+                                    <option value="biji">Seed</option>
+                                    <option value="tunas">Sprout</option>
+                                    <option value="persemaian">Seedling</option>
+                                    <option value="vegetatif">Vegetative</option>
+                                    <option value="generatif">Generative</option>
+                                    <option value="panen">Harvest</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-save"></i>
+                                Save Inventory
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Inventory List -->
+                    <div class="inventory-list" id="inventory-list">
+                        <h3>Inventory List</h3>
+                        <div id="inventory-items"></div>
+                    </div>
+                </div>
+                
+                
+                <!-- AI Recommendations Form -->
+                <div id="ai-rekomendasi-form" class="form-pane">
+                    <div class="section-header">
+                        <h2>AI Smart Recommendations</h2>
+                        <p>Suggestions based on weather data and your land conditions</p>
+                    </div>
+                    
+                    <div class="ai-recommendations">
+                        <div class="recommendation-card urgent" id="urgent-action-card" style="display: none;">
+                            <div class="rec-header">
+                                <div class="rec-icon">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <h3>Immediate Action</h3>
+                                <span class="priority-badge">Important</span>
+                            </div>
+                            <div class="rec-content">
+                                <p>Rain detected by sensor! Take immediate action:</p>
+                                <ul>
+                                    <li>Check and repair drainage channels</li>
+                                    <li>Cover seedlings with transparent plastic</li>
+                                    <li>Ensure water pump is on standby</li>
+                                </ul>
+                            </div>
+                            <div class="rec-footer">
+                                <span class="rec-source">Based on Agromett data</span>
+                                <button class="action-btn" id="mark-complete-btn">Mark Complete</button>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-card" id="planting-schedule-card">
+                            <div class="rec-header">
+                                <div class="rec-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <h3>Optimal Planting Schedule</h3>
+                            </div>
+                            <div class="rec-content" id="planting-schedule-content">
+                                <div class="loading-recommendation">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Analyzing data for recommendations...</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-card" id="water-management-card">
+                            <div class="rec-header">
+                                <div class="rec-icon">
+                                    <i class="fas fa-tint"></i>
+                                </div>
+                                <h3>Water Management</h3>
+                            </div>
+                            <div class="rec-content" id="water-management-content">
+                                <div class="loading-recommendation">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Analyzing data for recommendations...</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-card" id="fertilizer-card">
+                            <div class="rec-header">
+                                <div class="rec-icon">
+                                    <i class="fas fa-seedling"></i>
+                                </div>
+                                <h3>Fertilization</h3>
+                            </div>
+                            <div class="rec-content" id="fertilizer-content">
+                                <div class="loading-recommendation">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Analyzing data for recommendations...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <nav>
+            <a href="home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>Home</span>
+            </a>
+            <a href="inventori.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <span>Inventory</span>
+            </a>
+            <a href="prediksi.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <span>Prediksi</span>
+            </a>
+            <a href="device.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <span>Device</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Setting</span>
+            </a>
+        </nav>
+        
+    </div>
+
+    <!-- Configuration - Must be loaded first -->
+    <script src="config.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agromett - Productivity Prediction</title>
+    <link rel="icon" type="image/png" href="images/logo1x1.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .prediction-farms-list {
+            margin-top: 25px;
+        }
+        
+        .farm-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .farm-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .farm-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .farm-info h3 {
+            font-size: 18px;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .farm-info p {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .farm-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .farm-status.active {
+            background: #e8f5e9;
+            color: var(--primary-dark);
+        }
+        
+        .farm-status.completed {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .farm-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .farm-detail-item {
+            text-align: center;
+        }
+        
+        .farm-detail-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .farm-detail-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .farm-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .farm-action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .farm-action-btn.refresh {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .farm-action-btn.refresh:hover {
+            background: var(--primary-dark);
+        }
+        
+        .farm-action-btn.delete {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+        
+        .farm-action-btn.delete:hover {
+            background: #ffcdd2;
+        }
+        
+        .add-farm-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .add-farm-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-progress {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .progress-bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 12px;
+            color: var(--gray);
+            text-align: center;
+        }
+        
+        .location-status {
+            margin-top: 10px;
+        }
+        
+        .location-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .location-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .location-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: var(--border-radius-sm);
+            color: var(--primary-dark);
+            font-size: 14px;
+        }
+        
+        .location-info i {
+            color: var(--primary);
+        }
+        
+        .location-info span {
+            flex: 1;
+        }
+        
+        .change-location-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .change-location-btn:hover {
+            background: rgba(46, 125, 50, 0.1);
+        }
+        
+        .location-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .location-error {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #ffebee;
+            border-radius: var(--border-radius-sm);
+            color: #d32f2f;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun-rain"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Agromett</h1>
+                    <span>Smart Farming Solution</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="sync-indicator" id="sync-indicator">
+                    <i class="fas fa-sync-alt" id="sync-btn"></i>
+                    <span class="sync-status" id="sync-status">Synchronized</span>
+                </div>
+                <div class="weather-station">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span>Main Station</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <section id="prediction" class="section active">
+                <div class="section-header">
+                    <h2>Productivity Prediction</h2>
+                    <p>Manage productivity predictions for each of your farms/fields</p>
+                </div>
+                
+                <div class="form-container">
+                    <form id="farm-data-form">
+                        <div class="form-group">
+                            <label for="farm-name" class="form-label">
+                                <i class="fas fa-tag"></i>
+                                Farm/Field Name
+                            </label>
+                            <input type="text" id="farm-name" class="form-input" placeholder="Example: North Strawberry Farm, South Rice Field" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="plant-type" class="form-label">
+                                <i class="fas fa-leaf"></i>
+                                Plant Type
+                            </label>
+                            <input type="text" id="plant-type" class="form-input" placeholder="Enter plant type" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="land-area" class="form-label">
+                                <i class="fas fa-ruler-combined"></i>
+                                Land Area
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="land-area" class="form-input" step="0.1" min="0.1" placeholder="0.0" required>
+                                <span class="input-unit">hectares</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="growth-phase" class="form-label">
+                                <i class="fas fa-seedling"></i>
+                                Growth Phase
+                            </label>
+                            <select id="growth-phase" class="form-select" required>
+                                <option value="" disabled selected hidden>Select Growth Phase</option>
+                                <option value="biji">Seed</option>
+                                <option value="tunas">Sprout</option>
+                                <option value="persemaian">Seedling</option>
+                                <option value="vegetatif">Vegetative</option>
+                                <option value="generatif">Generative</option>
+                                <option value="panen">Harvest</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="soil-type" class="form-label">
+                                <i class="fas fa-mountain"></i>
+                                Soil Type
+                            </label>
+                            <select id="soil-type" class="form-select" required>
+                                <option value="" disabled selected hidden>Select Soil Type</option>
+                                <option value="lempung">Clay</option>
+                                <option value="berpasir">Sandy</option>
+                                <option value="liat">Loam</option>
+                                <option value="gambut">Peat</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Field Location
+                            </label>
+                            <div id="location-status" class="location-status">
+                                <button type="button" id="get-location-btn" class="location-btn">
+                                    <i class="fas fa-location-arrow"></i>
+                                    Get My Location
+                                </button>
+                                <div id="location-info" class="location-info" style="display: none;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span id="location-address">-</span>
+                                    <button type="button" id="change-location-btn" class="change-location-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="hidden" id="user-latitude">
+                            <input type="hidden" id="user-longitude">
+                            <input type="hidden" id="user-address">
+                        </div>
+                        
+                        <button type="submit" class="submit-btn" id="submit-prediction-btn">
+                            <i class="fas fa-plus"></i>
+                            Add Farm/Field Prediction
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="prediction-farms-list" id="prediction-farms-list">
+                    <h3>Farm/Field Prediction List</h3>
+                    <div id="farms-container">
+                        <div class="empty-state" id="empty-state">
+                            <i class="fas fa-seedling"></i>
+                            <h3>No Predictions Yet</h3>
+                            <p>Start by adding predictions for your farms/fields</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <nav>
+            <a href="home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>Home</span>
+            </a>
+            <a href="inventori.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <span>Inventory</span>
+            </a>
+            <a href="prediksi.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <span>Prediction</span>
+            </a>
+            <a href="device.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <span>Device</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Setting</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Configuration - Must be loaded first -->
+    <script src="config.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
+

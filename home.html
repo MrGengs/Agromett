@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agromett - Home</title>
+    <link rel="icon" type="image/png" href="images/logo1x1.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun-rain"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Agromett</h1>
+                    <span>Smart Farming Solution</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="sync-indicator" id="sync-indicator">
+                    <i class="fas fa-sync-alt" id="sync-btn"></i>
+                    <span class="sync-status" id="sync-status">Synchronized</span>
+                </div>
+                <div class="weather-station">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span>Main Station</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <!-- Top Navigation Tabs -->
+            <div class="top-nav-tabs">
+                <button class="top-nav-tab active" data-tab="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="top-nav-tab" data-tab="riwayat">
+                    <i class="fas fa-chart-line"></i>
+                    <span>History</span>
+                </button>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <div class="section-header">
+                    <h2>Real-Time Weather Dashboard</h2>
+                    <div class="last-update">
+                        <i class="fas fa-clock"></i>
+                        <span id="last-update">Updated: --:--</span>
+                    </div>
+                </div>
+                
+                <div class="weather-grid">
+                    <div class="weather-card temperature">
+                        <div class="weather-card-header">
+                            <div class="weather-icon">
+                                <i class="fas fa-thermometer-half"></i>
+                            </div>
+                            <div class="weather-trend up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>-°</span>
+                            </div>
+                        </div>
+                        <div class="weather-value">--°C</div>
+                        <div class="weather-label">Temperature</div>
+                        <div class="weather-detail">Too Hot</div>
+                    </div>
+                    
+                    <div class="weather-card humidity">
+                        <div class="weather-card-header">
+                            <div class="weather-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="weather-trend down">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>-%</span>
+                            </div>
+                        </div>
+                        <div class="weather-value">--%</div>
+                        <div class="weather-label">Humidity</div>
+                        <div class="weather-detail">Optimal for ...</div>
+                    </div>
+                    
+                    <div class="weather-card light">
+                        <div class="weather-card-header">
+                            <div class="weather-icon">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <div class="weather-trend up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>---</span>
+                            </div>
+                        </div>
+                        <div class="weather-value">--- Lux</div>
+                        <div class="weather-label">Light Intensity</div>
+                        <div class="weather-detail">Fairly bright</div>
+                    </div>
+                    
+                    <div class="weather-card wind">
+                        <div class="weather-card-header">
+                            <div class="weather-icon">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <div class="weather-trend stable">
+                                <i class="fas fa-minus"></i>
+                                <span>0</span>
+                            </div>
+                        </div>
+                        <div class="weather-value">-- km/h</div>
+                        <div class="weather-label">Wind Speed</div>
+                        <div class="weather-detail">Fairly calm</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>24 Hour Weather Chart</h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color temp"></div>
+                                <span>Temperature</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color humidity"></div>
+                                <span>Humidity</span>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="weatherChart"></canvas>
+                </div>
+                
+                <div class="quick-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cloud-rain"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value">--</div>
+                            <div class="stat-label">Rain Status</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-temperature-high"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value">--°C</div>
+                            <div class="stat-label">Max Temperature</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value">Optimal</div>
+                            <div class="stat-label">Planting Condition</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- History Section -->
+            <section id="riwayat-section" class="section">
+                <div class="section-header">
+                    <h2>Data History</h2>
+                    <p>Historical weather data and harvest results</p>
+                </div>
+                
+                <div class="history-tabs">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" data-tab="weather">Weather Data</button>
+                        <button class="tab-btn" data-tab="harvest">Harvest Results</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="weather-tab">
+                            <div class="history-chart">
+                                <canvas id="historyChart"></canvas>
+                            </div>
+                            <div class="history-table">
+                                <div class="table-header">
+                                    <h4>Last 7 Days Weather Data</h4>
+                                    <div class="table-actions">
+                                        <button class="export-btn">
+                                            <i class="fas fa-file-export"></i>
+                                            Export
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Temperature</th>
+                                                <th>Humidity</th>
+                                                <th>Light</th>
+                                                <th>Wind</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="weather-table-body">
+                                            <!-- Data will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-pane" id="harvest-tab">
+                            <div class="harvest-stats">
+                                <div class="stat-comparison" id="harvest-comparison">
+                                    <div class="comparison-card">
+                                        <div class="comparison-value" id="current-season-yield">- ton/ha</div>
+                                        <div class="comparison-label">This Season</div>
+                                        <div class="comparison-trend" id="current-season-trend">-</div>
+                                    </div>
+                                    <div class="comparison-card">
+                                        <div class="comparison-value" id="last-season-yield">- ton/ha</div>
+                                        <div class="comparison-label">Last Season</div>
+                                        <div class="comparison-trend" id="last-season-trend">-</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="yield-chart">
+                                    <div class="chart-header">
+                                        <h4>Harvest Results Chart</h4>
+                                    </div>
+                                    <canvas id="yieldChart"></canvas>
+                                </div>
+                                
+                                <div class="harvest-table">
+                                    <div class="table-header">
+                                        <h4>Harvest Results History</h4>
+                                    </div>
+                                    <div class="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Plant Type</th>
+                                                    <th>Harvest Yield (ton/ha)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="harvest-table-body">
+                                                <!-- Data will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <nav>
+            <a href="home.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>Home</span>
+            </a>
+            <a href="inventori.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <span>Inventori</span>
+            </a>
+            <a href="prediksi.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <span>Prediksi</span>
+            </a>
+            <a href="device.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <span>Device</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Setting</span>
+            </a>
+        </nav>
+        
+        <!-- Floating AI Toggle Button -->
+        <a href="ai-chat.html" class="ai-toggle-btn" title="Chat with AI">
+            <img src="images/ai-toggle.png" alt="AI" class="ai-toggle-img">
+        </a>
+    </div>
+
+    <!-- Configuration - Must be loaded first -->
+    <script src="config.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
+
